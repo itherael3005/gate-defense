@@ -357,12 +357,13 @@ const D = {
     { hpMul: 3.60, groups: [['swarm', 16, 0.35], ['armored', 3, 2.0], ['flyer', 6, 0.8], ['rusher', 4, 0.5], ['boss2', 1, 0, 0.3]] },
     // 12-06 stage30: waves 11-30. Enemy mixes live in D.waveVariants (index 0 = default).
     // 12-07 balance2: 한 번에 다시 짬. 딜 인플레(곱 겹침·감속 1 넘김·룰렛 출신)를 막은 뒤 사람에 가까운 봇(test\skill_sim pro)으로 맞춤.
-    // hpMul = 4.8 × 1.06^(웨이브-11) (전: 웨이브당 ×1.18) · 보스 앞 '고비' 13·18·23·28 × 1.5 · 16~24 × 1.15 · 29 × 0.85 (마지막 보스 바로 앞)
+    // 12-08 balance4: 웨이브당 ×1.06 -> ×1.065 (후반 느슨함, 11~30 숫자를 모두 새로 곱함 · 모양은 같음)
+    // hpMul = 4.8 × 1.065^(웨이브-11) (balance2 까진 ×1.06, 그 전: 웨이브당 ×1.18) · 보스 앞 '고비' 13·18·23·28 × 1.5 · 16~24 × 1.15 · 29 × 0.85 (마지막 보스 바로 앞)
     // 12-07 balance3: 웨이브 13 의 고비 8.09 -> 6.40, 웨이브 18 의 고비 12.45 -> 11.20 (술사 말고 다른 조합이 13에서 몰려 죽던 것, 17.4/32)
-    { hpMul: 4.80 }, { hpMul: 5.09 }, { hpMul: 6.40 }, { hpMul: 5.72 }, { hpMul: 6.06 },
-    { hpMul: 7.39 }, { hpMul: 7.83 }, { hpMul: 11.20 }, { hpMul: 8.80 }, { hpMul: 9.33 },
-    { hpMul: 9.89 }, { hpMul: 10.48 }, { hpMul: 16.66 }, { hpMul: 11.77 }, { hpMul: 10.85 },
-    { hpMul: 11.50 }, { hpMul: 12.19 }, { hpMul: 19.39 }, { hpMul: 11.65 }, { hpMul: 14.52 },
+    { hpMul: 4.80 }, { hpMul: 5.11 }, { hpMul: 6.46 }, { hpMul: 5.80 }, { hpMul: 6.18 },
+    { hpMul: 7.57 }, { hpMul: 8.05 }, { hpMul: 11.58 }, { hpMul: 9.14 }, { hpMul: 9.73 },
+    { hpMul: 10.37 }, { hpMul: 11.04 }, { hpMul: 17.63 }, { hpMul: 12.51 }, { hpMul: 11.59 },
+    { hpMul: 12.34 }, { hpMul: 13.14 }, { hpMul: 21.00 }, { hpMul: 12.68 }, { hpMul: 15.88 },
   ],
   // v4: area hit — when these enemies hit a unit, every other living unit within `radius` tiles (centre to centre) of it takes `frac` of that hit (the target itself takes `main`)
   // 12-05: frac 0.45 -> 0.6, main 0.5 -> 0.45 so packing units together costs more than spreading them
@@ -462,9 +463,9 @@ const D = {
   splashFall: 0.5,        // 12-07 balance3: 술사 폭발에서 한가운데 적이 아닌 번진 적이 받는 피해 비율 (전 1.0)
   // 12-07 balance3: 시작 난이도. hp = 모든 적 체력 배율, gold = 시작 금에 더함, income = 웨이브 금에 더함, baseHp = 성문 체력에 더함
   diffs: {
-    easy:   { name: '쉬움',   hp: 0.90, gold: 0, income: 0, baseHp: 8, desc: '여유 있게 즐겨요 · 처음이라면 이쪽' },
+    easy:   { name: '쉬움',   hp: 0.82, gold: 0, income: 0, baseHp: 8, desc: '여유 있게 즐겨요 · 처음이라면 이쪽' },
     normal: { name: '보통',   hp: 1.06, gold: 0, income: 0, baseHp: 0, desc: '적이 더 단단해요 · 기본' },
-    hard:   { name: '어려움', hp: 1.22, gold: 0, income: 0, baseHp: -5, desc: '솜씨만으로는 어려워요 · 룰렛 운도 따라야 깰 수 있어요' },
+    hard:   { name: '어려움', hp: 1.24, gold: 0, income: 0, baseHp: -5, desc: '솜씨만으로는 어려워요 · 룰렛 운도 따라야 깰 수 있어요' },
   },
   diffDefault: 'normal',
   enemyHpScale: 0.875,     // global multiplier on all enemy hp (main difficulty knob). slot sample 12-05: 1.2 -> 1.25 so one-spin-a-wave lands near the old 'well placed' rate
