@@ -479,8 +479,8 @@ const D = {
   // 12-07 balance3: 시작 난이도. hp = 모든 적 체력 배율, gold = 시작 금에 더함, income = 웨이브 금에 더함, baseHp = 성문 체력에 더함
   diffs: {
     easy:   { name: '쉬움',   hp: 0.82, gold: 0, income: 0, baseHp: 8, desc: '여유 있게 즐겨요 · 처음이라면 이쪽' },
-    normal: { name: '보통',   hp: 1.24, gold: 0, income: 0, baseHp: -5, desc: '적이 더 단단해요 · 기본' },
-    hard:   { name: '어려움', hp: 1.45, gold: 0, income: 0, baseHp: -5, desc: '솜씨만으로는 어려워요 · 룰렛 운도 따라야 깰 수 있어요' },
+    normal: { name: '보통',   hp: 1.24, gold: 0, income: 0, baseHp: -5, lastBoss: 1.25, desc: '적이 더 단단해요 · 기본' },
+    hard:   { name: '어려움', hp: 1.45, gold: 0, income: 0, baseHp: -5, lastBoss: 1.25, desc: '솜씨만으로는 어려워요 · 룰렛 운도 따라야 깰 수 있어요' },
   },
   diffDefault: 'normal',
   enemyHpScale: 0.875,     // global multiplier on all enemy hp (main difficulty knob). slot sample 12-05: 1.2 -> 1.25 so one-spin-a-wave lands near the old 'well placed' rate
@@ -825,11 +825,13 @@ function startWave() {
 }
 // x,y (optional): appear there instead of the entry row (boss summons, splits)
 function spawn(kind, col, hm, x, y) {
-  const wv = G.waves[G.wave - 1], d = D.enemies[kind], mul = wv.hpMul * (wv.roadHp || 1) * D.enemyHpScale * D.diffs[G.diff].hp * (hm || 1) * (G.waveHpMul || 1) * (1 + D.hpRamp * (G.wave - 1)) * (G.wave >= D.lateFrom ? D.lateHp : 1);   // hm: optional per-group hp multiplier (4th item of a wave group)
+  const wv = G.waves[G.wave - 1], d = D.enemies[kind], mul = wv.hpMul * (wv.roadHp || 1) * D.enemyHpScale * D.diffs[G.diff].hp * (hm || 1) * lastBossMul(kind, G.wave) * (G.waveHpMul || 1) * (1 + D.hpRamp * (G.wave - 1)) * (G.wave >= D.lateFrom ? D.lateHp : 1);   // hm: optional per-group hp multiplier (4th item of a wave group)
   if (x == null) x = col + 0.5 + (rng() - 0.5) * 0.3;
   if (y == null) y = D.spawnY;
   G.enemies.push({ kind, d, col, hp: d.hp * mul, maxHp: d.hp * mul, x, y, spd: d.spd * D.enemySpdScale, atk: d.atk * D.enemyAtkScale * (1 + D.atkPerWave * (G.wave - 1)), armor: d.armor, weight: d.weight, r: d.r, fly: !!d.fly, slowT: 0, slowF: 0, blockedBy: null, tgt: null, hitT: 0, dead: false, ph: rng() * 6 });
 }
+// 12-08 boss30: 마지막 웨이브의 보스만 난이도별로 체력 배율을 더 곱함 (D.diffs[..].lastBoss, 없으면 1)
+function lastBossMul(kind, w) { return D.enemies[kind].boss && w >= D.waves.length ? (D.diffs[G.diff].lastBoss || 1) : 1; }
 // can enemy e still be pinned by unit u?
 function hasSlot(u, e) { return u.blockedW === 0 || u.blockedW + e.weight <= u.s.block; }
 // nearest living unit anywhere on the board (v3: no notice range).
@@ -1031,7 +1033,7 @@ function step(dt) {
       }
     }
     if (e.dead) continue;
-    if (e.y >= ROWS) { e.dead = true; G.hp -= e.d.size; if (e.d.boss) G.bossLeakW = G.wave; G.flash = 0.4; G.leaks = (G.leaks || 0) + 1; if (anyAlive) G.leakAlive = (G.leakAlive || 0) + 1; (G.leakCols = G.leakCols || Array(COLS).fill(0))[e.col]++; G.leakKinds = G.leakKinds || {}; G.leakKinds[e.kind] = (G.leakKinds[e.kind] || 0) + 1; if (e.blockedBy) { e.blockedBy.blockedW -= e.weight; e.blockedBy = null; } }
+    if (e.y >= ROWS) { e.dead = true; G.hp -= e.d.size; if (e.d.boss) { G.bossLeakW = G.wave; if (G.wave >= D.waves.length) G.hp = 0; } G.flash = 0.4; G.leaks = (G.leaks || 0) + 1; if (anyAlive) G.leakAlive = (G.leakAlive || 0) + 1; (G.leakCols = G.leakCols || Array(COLS).fill(0))[e.col]++; G.leakKinds = G.leakKinds || {}; G.leakKinds[e.kind] = (G.leakKinds[e.kind] || 0) + 1; if (e.blockedBy) { e.blockedBy.blockedW -= e.weight; e.blockedBy = null; } }
   }
   separate(dt, aliveUnits().length > 0);
   // units
@@ -1190,7 +1192,7 @@ function rollFork(w) {
 // the waves a fork option would bring (for the screen and the bot)
 function forkWaves(opt) { const w = G.wave, out = []; for (let k = 0; k < D.fork.span && w - 1 + k < D.waves.length; k++) out.push(buildWave(w - 1 + k, opt.v, opt.road)); return out; }
 // a wave's total enemy hp as spawn() would set it (groups only; summons and splits not counted) — shown on the 갈림길 cards
-function waveHpTotal(wv, w) { const base = wv.hpMul * (wv.roadHp || 1) * D.enemyHpScale * D.diffs[G.diff].hp * (1 + D.hpRamp * (w - 1)) * (w >= D.lateFrom ? D.lateHp : 1); return wv.groups.reduce((a, g) => a + g[1] * D.enemies[g[0]].hp * (g[3] || 1), 0) * base; }
+function waveHpTotal(wv, w) { const base = wv.hpMul * (wv.roadHp || 1) * D.enemyHpScale * D.diffs[G.diff].hp * (1 + D.hpRamp * (w - 1)) * (w >= D.lateFrom ? D.lateHp : 1); return wv.groups.reduce((a, g) => a + g[1] * D.enemies[g[0]].hp * (g[3] || 1) * lastBossMul(g[0], w), 0) * base; }
 function chooseFork(i) {
   if (!G.fork || !G.fork[i]) return false;
   const opt = G.fork[i], ws = forkWaves(opt);
