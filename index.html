@@ -1299,7 +1299,8 @@ function slotPay() {
     } else { const c = slotCoin(P.boss ? D.bossChest.coin : D.slot.tripleCoin); G.gold += c; text = `금화 대박! 금 +${c}`; }
   } else if (n === 2) {
     kind = 'pair'; S.luck = Math.min(D.slot.luckMax, S.luck + D.slot.luckPair);
-    if (D.origins[best]) { S.buf[best] = (S.buf[best] || 0) + 1; text = `${D.origins[best].name} 공격 +${Math.round(D.slot.pairDmg * 100)}% (판 끝까지 · 지금 +${Math.round(D.slot.pairDmg * 100 * S.buf[best])}%)`; }
+    if (D.origins[best]) { S.buf[best] = (S.buf[best] || 0) + 1; const mx = (D.cap && D.cap.slotBuf) || 0, full = mx && S.buf[best] > mx, now = Math.round(D.slot.pairDmg * 100 * (mx ? Math.min(mx, S.buf[best]) : S.buf[best]));
+      text = full ? `${D.origins[best].name} 공격은 이미 최대(+${now}%)라 더 오르지 않아요` : `${D.origins[best].name} 공격 +${Math.round(D.slot.pairDmg * 100)}% (판 끝까지 · 지금 +${now}%${mx && S.buf[best] === mx ? ' · 최대' : ''})`; }
     else if (best === 'star') { text = giveUnit(rewardUnitKey('twin')) + ' (가장 많이 모은 유닛 한 장)'; }
     else { const c = slotCoin(D.slot.pairCoin); G.gold += c; text = `금 +${c}`; }
   } else {
