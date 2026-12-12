@@ -662,7 +662,7 @@ const D = {
   // sym: 4 origins + star + coin. w: base weight on each reel; the origin you lean on gets leanW instead (adaptive, like the 3택 focus).
   slot: {
     on: true,                       // 12-06: 행운 슬롯 켜고 끄기 (false = 단추가 안 보이고 돌릴 수 없음)
-    costs: [3],                    // 12-10 pattern1 (친구 후기 '남는 돈은 전부 룰렛'): [2,3,5] -> [3] 한 준비 한 번 (봇 장부: 두 번 [3,5] 이면 금의 43%, [4,7] 이면 53%가 룰렛 — 값을 올리면 몫만 커져 횟수를 줄임) · 12-06 harder: [2,4,7] -> [2,3,5]            // 1st / 2nd / 3rd spin in the same prep (max 3). 12-05 balance: [3,5,7] made one-spin-a-wave worse than never spinning
+    costs: [3,5,8],                // 12-12 slot358 (사용자 '3 5 8금으로'): [3] -> [3,5,8] 준비당 3번, 봇 100판 보통 32승 -> 27승·어려움 10 -> 6(값 따지는 봇) · 12-10 pattern1 (친구 후기 '남는 돈은 전부 룰렛'): [2,3,5] -> [3] 한 준비 한 번 (봇 장부: 두 번 [3,5] 이면 금의 43%, [4,7] 이면 53%가 룰렛 — 값을 올리면 몫만 커져 횟수를 줄임) · 12-06 harder: [2,4,7] -> [2,3,5]            // 1st / 2nd / 3rd spin in the same prep (max 3). 12-05 balance: [3,5,7] made one-spin-a-wave worse than never spinning
     from: 2,                        // first wave whose prep allows spins (wave 1 = buy your first units)
     sym: { moss: 1.5, ember: 1.5, frost: 1.5, clock: 1.5, star: 2, coin: 3 },   // 12-06 harder: star 1 -> 2 · 12-07 balance2: 출신 2 -> 1.5, 금화 2 -> 3
     leanW: 2,                       // 12-07 balance2: 3 -> 2 (모으는 출신이 덜 몰리게)
